@@ -8,14 +8,14 @@ AI 채팅 앱(Claude, ChatGPT) 안에서 [MCP App](https://github.com/modelconte
 
 ## 설치
 
-계정이나 로그인이 필요 없습니다. 주소: `https://approval-stamp-mcp.vercel.app/mcp`
+계정이나 로그인이 필요 없습니다. 주소: `https://hughqlee.com/mcp/stamp`
 
 - **Claude** (웹, 데스크톱, 모바일): 설정 → 커넥터 → **사용자 지정 커넥터 추가** → 이름 `결재 도장`, URL은 위 주소. 대화에서 **+** → 커넥터에서 켭니다.
 - **ChatGPT**: 설정 → 앱 → 고급 설정에서 **개발자 모드**를 켜고, 위 주소로 앱을 만듭니다. 인증은 **없음**.
-- **Claude Code**: `claude mcp add --transport http approval-stamp https://approval-stamp-mcp.vercel.app/mcp`
+- **Claude Code**: `claude mcp add --transport http approval-stamp https://hughqlee.com/mcp/stamp`
 - **Codex 등 다른 MCP 클라이언트**: 원격(Streamable HTTP) MCP 서버로 추가합니다. 화면은 MCP Apps를 지원하는 앱에서만 보입니다.
 
-안내: [approval-stamp-mcp.vercel.app](https://approval-stamp-mcp.vercel.app/#ko) · [개인정보처리방침](https://approval-stamp-mcp.vercel.app/privacy#ko) · [이용약관](https://approval-stamp-mcp.vercel.app/terms#ko) · [English README](README.md)
+안내: [hughqlee.com/mcp/stamp](https://hughqlee.com/mcp/stamp/#ko) · [개인정보처리방침](https://hughqlee.com/mcp/stamp/privacy#ko) · [이용약관](https://hughqlee.com/mcp/stamp/terms#ko) · [English README](README.md)
 
 ## 사용법
 
@@ -37,7 +37,7 @@ AI 채팅 앱(Claude, ChatGPT) 안에서 [MCP App](https://github.com/modelconte
 
 문서와 도장 이미지는 브라우저 밖으로 나가지 않습니다. 이 서버로도, AI 모델로도 보내지 않습니다. 도장은 내 브라우저의 로컬 저장소에만 보관됩니다.
 내보낸 뒤 모델에는 "몇 쪽에 도장 몇 개" 한 줄만 전달됩니다. 서버에는 데이터베이스가 없고 아무것도 보관하지 않습니다.
-전체 방침: [개인정보처리방침](https://approval-stamp-mcp.vercel.app/privacy#ko)
+전체 방침: [개인정보처리방침](https://hughqlee.com/mcp/stamp/privacy#ko)
 
 ## 개발
 
