@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { BASE, SITE } from "./config.js";
 // The default MCP Apps CSP blocks fetch, so pdf.js cannot download CMaps at runtime.
 // Bundle the Korean ones (non-embedded Korean fonts need them); Identity-H/V are built in.
 const dir = "node_modules/pdfjs-dist/cmaps";
@@ -29,10 +30,18 @@ const js = r.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 const html = fs.readFileSync("src/ui.html", "utf8").replace("/*BUNDLE*/", () => js);
 fs.mkdirSync("lib", { recursive: true });
 fs.writeFileSync("lib/ui-html.js", "export default " + JSON.stringify(html) + ";\n");
-fs.mkdirSync("public", { recursive: true });
-// Public pages (guide, privacy, terms, icon) for the directory listings: site/ -> public/.
-fs.cpSync("site", "public", { recursive: true });
-fs.copyFileSync("docs/listing/1.png", "public/screenshot.png");
+// Public pages (guide, privacy, terms, icon) for the directory listings: site/ -> public/<BASE>/.
+// Cloudflare serves public/ as static assets, so files must sit at their URL path.
+fs.rmSync("public", { recursive: true, force: true });
+const pub = path.join("public", BASE);
+fs.mkdirSync(pub, { recursive: true });
+fs.cpSync("site", pub, { recursive: true });
+fs.copyFileSync("docs/listing/1.png", path.join(pub, "screenshot.png"));
+// Pages link with root paths ("/privacy") and {{SITE}}; point them at this app's address.
+for (const f of fs.readdirSync(pub).filter(f => f.endsWith(".html"))) {
+  const p = path.join(pub, f);
+  fs.writeFileSync(p, fs.readFileSync(p, "utf8").replaceAll("{{SITE}}", SITE).replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`));
+}
 // ChatGPT app review checks domain ownership at this path; the token comes from the OpenAI portal.
 if (process.env.OPENAI_APPS_CHALLENGE) {
   fs.mkdirSync("public/.well-known", { recursive: true });

@@ -8,14 +8,14 @@ The agent only opens the app. **It cannot place a stamp**: you read the document
 
 ## Install
 
-No account or sign-in. Endpoint: `https://approval-stamp-mcp.vercel.app/mcp`
+No account or sign-in. Endpoint: `https://hughqlee.com/mcp/stamp`
 
-- **Claude** (web, desktop, mobile): Settings → Connectors → **Add custom connector** → name `Approval Stamp`, URL `https://approval-stamp-mcp.vercel.app/mcp`. Then turn it on in a chat under **+** → Connectors.
+- **Claude** (web, desktop, mobile): Settings → Connectors → **Add custom connector** → name `Approval Stamp`, URL `https://hughqlee.com/mcp/stamp`. Then turn it on in a chat under **+** → Connectors.
 - **ChatGPT**: Settings → Apps → Advanced settings → turn on **Developer mode**, then create an app with the MCP server URL above and authentication **None**.
-- **Claude Code**: `claude mcp add --transport http approval-stamp https://approval-stamp-mcp.vercel.app/mcp`
+- **Claude Code**: `claude mcp add --transport http approval-stamp https://hughqlee.com/mcp/stamp`
 - **Codex and other MCP clients**: add it as a remote (Streamable HTTP) MCP server. The interactive UI shows only in hosts that support MCP Apps.
 
-Guide: [https://approval-stamp-mcp.vercel.app](https://approval-stamp-mcp.vercel.app) · [Privacy policy](https://approval-stamp-mcp.vercel.app/privacy) · [Terms](https://approval-stamp-mcp.vercel.app/terms) · [한국어 README](README.ko.md)
+Guide: [hughqlee.com/mcp/stamp](https://hughqlee.com/mcp/stamp/) · [Privacy policy](https://hughqlee.com/mcp/stamp/privacy) · [Terms](https://hughqlee.com/mcp/stamp/terms) · [한국어 README](README.ko.md)
 
 ## How it works
 
@@ -53,7 +53,7 @@ pdf.js normally uses WebAssembly or a dynamic import for them, and the default M
 ## Privacy
 
 The document and the stamp images never leave the browser: not to this server, not to the AI model. After export the model gets one line
-(how many stamps on which pages). The server has no database and keeps nothing. Full policy: [approval-stamp-mcp.vercel.app/privacy](https://approval-stamp-mcp.vercel.app/privacy).
+(how many stamps on which pages). The server has no database and keeps nothing. Full policy: [hughqlee.com/mcp/stamp/privacy](https://hughqlee.com/mcp/stamp/privacy).
 
 ## Develop
 
@@ -69,13 +69,24 @@ MCP Apps CSP blocks worker scripts and fetch.
 
 ## Directory listing
 
-- Public pages (guide, privacy, terms, icon) live in `site/` and are copied to `public/` by `npm run build`.
+- Public pages (guide, privacy, terms, icon) live in `site/` and are copied to `public/mcp/stamp/` by `npm run build`.
 - Listing screenshots: `node test/listing-shots.cjs` writes `docs/listing/*.png` (PNG, 2000px wide, app area only).
 - MCP Registry: `server.json` (`io.github.hughqlee/…`). `.github/workflows/publish-mcp.yml` publishes it (Actions → Run workflow, or push a `v*` tag).
   Keep the version in `server.json`, `package.json` and `lib/server.js` in step; the server test checks it.
-- ChatGPT domain check: set the `OPENAI_APPS_CHALLENGE` environment variable in Vercel to the token from the OpenAI portal and redeploy;
-  the build serves it at `/.well-known/openai-apps-challenge`.
+- ChatGPT domain check: set the `OPENAI_APPS_CHALLENGE` build variable in Cloudflare (Worker → Settings → Build → Variables)
+  to the token from the OpenAI portal and redeploy; the build writes it to `/.well-known/openai-apps-challenge`.
+  The Worker only answers under `/mcp/stamp`, so this path also needs a route (`hughqlee.com/.well-known/openai-apps-challenge`).
 
 ## Deploy
 
-Vercel: `api/mcp.js` exposes the server; `vercel.json` rewrites `/mcp` to it. Add `https://<your-deployment>/mcp` as a custom connector in Claude.
+Cloudflare Workers (free plan is enough). Address: `config.js` (`ORIGIN` + `BASE`); keep `routes` and
+`assets.run_worker_first` in `wrangler.jsonc` in step with it.
+
+- `worker.js` → `lib/edge.js`: answers only at `BASE`, limits each IP to 300 requests a minute
+  (Workers Rate Limiting binding), sends a browser that opens the endpoint to the guide, and serves the
+  app's HTML (about 3.5 MB) from a reply built once at startup: building it per request takes about 25 ms
+  of CPU, and the free plan allows 10 ms.
+- `public/` (built) is served as static assets; the guide sits at `BASE + "/"`.
+- `npm run dev` runs it locally (`http://localhost:8787/mcp/stamp`); `npm run deploy` deploys with your Cloudflare login.
+- Or connect the repository in the Cloudflare dashboard (Workers Builds): build command `npm run build`,
+  deploy command `npx wrangler deploy`. Pushes to `main` then deploy automatically.

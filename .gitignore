@@ -3,4 +3,5 @@ lib/ui-html.js
 public
 src/cmaps.gen.js
 test/.build
-.vercel
+.wrangler
+.dev.vars
