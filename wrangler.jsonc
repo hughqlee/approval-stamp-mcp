@@ -19,5 +19,8 @@
   // 300 requests per 60 s per IP on the endpoint, as on the old Vercel firewall rule.
   // namespace_id only has to be unique within the Cloudflare account (annotate uses 1001).
   "ratelimits": [{ "name": "MCP_LIMITER", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } }],
+  // Worker Previews (PR branches run `npx wrangler preview`) need their own bindings; a separate
+  // namespace keeps preview traffic out of the production limit.
+  "previews": { "ratelimits": [{ "name": "MCP_LIMITER", "namespace_id": "2002", "simple": { "limit": 300, "period": 60 } }] },
   "observability": { "enabled": true }
 }
