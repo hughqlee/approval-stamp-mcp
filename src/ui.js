@@ -23,10 +23,10 @@ const $ = id => document.getElementById(id);
 // ---------- i18n + theme (same behaviour as image-annotate-mcp) ----------
 const T = {
   en: { open: "Open document", addStamp: "+ Add stamp", removeBg: "Clear white bg", size: "Size", undo: "Undo", export: "Export",
-        hint: "Open, paste (Ctrl+V) or drop a PDF or image.<br>Add your stamp image once; it is kept in this browser only.",
+        hint: "Open, paste (Ctrl+V) or drop a PDF or image.<br>Your stamp image stays on this device and is never sent anywhere. Some apps, such as Claude, keep it per conversation, so a new chat may ask for it again.",
         connected: "Ready", loading: "Opening…", loaded: (n, p) => `Opened ${n} (${p} page${p > 1 ? "s" : ""}). Read it, then click where the stamp goes.`,
-        needStamp: "Add a stamp image first (+ Add stamp)", stampAdded: "Stamp added and saved in this browser", stampSession: "Stamp added (this browser cannot save it; it lasts until the window closes)",
-        stampRemoved: "Stamp removed from this browser", placed: p => `Stamped page ${p}. Drag to move, corner to resize, Delete to remove.`,
+        needStamp: "Add a stamp image first (+ Add stamp)", stampAdded: "Stamp added and saved on this device", stampSession: "Stamp added (this browser cannot save it; it lasts until the window closes)",
+        stampRemoved: "Stamp removed from this device", emptyStamp: "No stamp found in that image. Turn off background removal or use a darker image of the stamp.", placed: p => `Stamped page ${p}. Drag to move, corner to resize, Delete to remove.`,
         exported: f => `Exported ${f}`, exporting: "Exporting…", failed: m => `Failed: ${m}`,
         useBelow: "Save it from the panel below", outTitle: "Stamped result", outWhy: r => `Direct download is unavailable (${r}).`, noDownload: "not supported in this app", denied: "cancelled or blocked",
         outHint: "Right-click (or long-press) the image to save or copy it.", outHintPdf: "Send the PDF to the chat and download it there, or right-click a page image to save it (images are not selectable text).",
@@ -38,12 +38,12 @@ const T = {
         encrypted: "This PDF is password-protected or encrypted, so it cannot be stamped.", password: "This PDF needs a password to open.",
         signed: "This PDF has a digital signature. Adding a stamp will invalidate that signature.", badFile: "Not a PDF or image (PNG, JPEG, WebP)",
         tooBig: "File is larger than 100 MB", info: (s, n, seen) => `Stamps ${s} · pages reviewed ${seen}/${n}`, unseen: n => `${n} page(s) not viewed yet`,
-        light: "☀ Light", dark: "☾ Dark", langBtn: "한국어", delStamp: "Delete stamp from this browser", del: "Remove" },
+        light: "☀ Light", dark: "☾ Dark", langBtn: "한국어", delStamp: "Delete stamp from this device", del: "Remove" },
   ko: { open: "문서 열기", addStamp: "+ 도장 추가", removeBg: "흰 배경 제거", size: "크기", undo: "되돌리기", export: "내보내기",
-        hint: "PDF나 이미지를 열거나, 붙여넣기(Ctrl+V)하거나, 끌어다 놓아 주세요.<br>도장 이미지는 한 번만 추가하면 이 브라우저에만 보관됩니다.",
+        hint: "PDF나 이미지를 열거나, 붙여넣기(Ctrl+V)하거나, 끌어다 놓아 주세요.<br>도장 이미지는 이 기기에만 보관되고 어디로도 보내지지 않습니다. Claude처럼 대화마다 따로 보관하는 앱에서는 새 대화에서 다시 추가해야 할 수 있습니다.",
         connected: "준비됨", loading: "여는 중…", loaded: (n, p) => `${n} 열림 (${p}쪽). 내용을 확인하고 도장 찍을 곳을 클릭하세요.`,
-        needStamp: "먼저 도장 이미지를 추가하세요 (+ 도장 추가)", stampAdded: "도장을 추가해 이 브라우저에 보관했습니다", stampSession: "도장 추가됨 (이 브라우저에는 보관할 수 없어 창을 닫으면 사라집니다)",
-        stampRemoved: "도장을 이 브라우저에서 지웠습니다", placed: p => `${p}쪽에 찍음. 끌어서 이동, 모서리로 크기 조절, Delete로 삭제.`,
+        needStamp: "먼저 도장 이미지를 추가하세요 (+ 도장 추가)", stampAdded: "도장을 추가해 이 기기에 보관했습니다", stampSession: "도장 추가됨 (이 브라우저에는 보관할 수 없어 창을 닫으면 사라집니다)",
+        stampRemoved: "도장을 이 기기에서 지웠습니다", emptyStamp: "이미지에서 도장을 찾지 못했습니다. 흰 배경 제거를 끄거나 더 진한 도장 이미지를 써 보세요.", placed: p => `${p}쪽에 찍음. 끌어서 이동, 모서리로 크기 조절, Delete로 삭제.`,
         exported: f => `${f} 내보냄`, exporting: "내보내는 중…", failed: m => `실패: ${m}`,
         useBelow: "아래 창에서 저장하세요", outTitle: "도장 찍은 결과", outWhy: r => `바로 다운로드할 수 없습니다 (${r}).`, noDownload: "이 앱에서 지원 안 함", denied: "취소되었거나 차단됨",
         outHint: "이미지를 우클릭(모바일은 길게 누르기)해서 저장하거나 복사하세요.", outHintPdf: "PDF를 채팅으로 보내 거기서 내려받거나, 페이지 이미지를 우클릭해서 저장하세요 (이미지는 글자 선택이 안 됩니다).",
@@ -55,7 +55,7 @@ const T = {
         encrypted: "암호가 걸렸거나 보호된 PDF라 도장을 찍을 수 없습니다.", password: "열려면 비밀번호가 필요한 PDF입니다.",
         signed: "전자서명된 PDF입니다. 도장을 찍으면 기존 전자서명은 무효가 됩니다.", badFile: "PDF나 이미지(PNG, JPEG, WebP)가 아닙니다",
         tooBig: "100MB보다 큰 파일입니다", info: (s, n, seen) => `도장 ${s}개 · 확인한 쪽 ${seen}/${n}`, unseen: n => `아직 안 본 쪽 ${n}개`,
-        light: "☀ 라이트", dark: "☾ 다크", langBtn: "English", delStamp: "이 브라우저에서 도장 지우기", del: "삭제" },
+        light: "☀ 라이트", dark: "☾ 다크", langBtn: "English", delStamp: "이 기기에서 도장 지우기", del: "삭제" },
 };
 const store = {
   get: k => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -112,6 +112,35 @@ function renderTray() {
   $("addLbl").hidden = library.length >= MAX_STAMPS;
   document.querySelectorAll(".layer").forEach(l => l.classList.toggle("nostamp", !current));
 }
+// Paper colour across the photo, from the pixels along its edges: a plane per channel
+// (c = a + b*x + e*y) follows off-white or beige paper and uneven lighting, so the paper
+// becomes transparent instead of a tinted box. Falls back to pure white without usable edges.
+function paperModel(d, W, H) {
+  const band = Math.max(2, Math.round(Math.min(W, H) * 0.03)), step = Math.max(1, Math.round((W + H) / 400));
+  const pts = [];
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+    if (x >= band && x < W - band && y >= band && y < H - band) continue;
+    const i = (y * W + x) * 4; if (d[i + 3] < 128) continue;
+    pts.push([x / W, y / H, d[i], d[i + 1], d[i + 2]]);
+  }
+  const fit = (use) => [0, 1, 2].map(c => { // least squares on [1, x, y]
+    const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], r = [0, 0, 0];
+    for (const q of use) { const v = [1, q[0], q[1]]; for (let a = 0; a < 3; a++) { r[a] += v[a] * q[2 + c]; for (let b = 0; b < 3; b++) S[a][b] += v[a] * v[b]; } }
+    const det = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    const D = det(S); if (Math.abs(D) < 1e-9) return null;
+    return [0, 1, 2].map(k => det(S.map((row, a) => row.map((v, b) => b === k ? r[a] : v))) / D);
+  });
+  const at = (P, q) => P.map(([a, b, e]) => a + b * q[0] + e * q[1]);
+  let P = pts.length >= 20 ? fit(pts) : null;
+  if (P && !P.includes(null)) { // refit without edge pixels that are ink (a stamp touching the edge)
+    const keep = pts.filter(q => { const e = at(P, q); return [0, 1, 2].every(c => q[2 + c] > e[c] - 40); });
+    if (keep.length >= 20) { const P2 = fit(keep); if (!P2.includes(null)) P = P2; }
+  }
+  if (!P || P.includes(null)) return () => 255;
+  // dark or coloured backgrounds are not paper: keep the old white reference there
+  const mid = at(P, [0.5, 0.5]); if (Math.min(...mid) < 150) return () => 255;
+  return (c, x, y) => Math.max(150, Math.min(255, P[c][0] + P[c][1] * x / W + P[c][2] * y / H));
+}
 // Turn a photo/scan of a stamp into a cropped PNG with a transparent background.
 export async function makeStamp(blob, removeBg) {
   const bmp = await createImageBitmap(blob);
@@ -120,15 +149,18 @@ export async function makeStamp(blob, removeBg) {
   const c = new OffscreenCanvas(W, H), g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(bmp, 0, 0, W, H);
   const im = g.getImageData(0, 0, W, H), d = im.data;
+  const paper = removeBg ? paperModel(d, W, H) : null;
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-    if (removeBg) { // paper is bright in every channel; ink (red, blue, black) is dark in at least one
-      const m = Math.min(d[i], d[i + 1], d[i + 2]); const a = Math.max(0, Math.min(1, (225 - m) / 60));
+    if (paper) { // compared with the paper around it, ink (red, blue, black) is much darker in at least one channel
+      const x = p % W, y = (p / W) | 0;
+      let m = 1; for (let c = 0; c < 3; c++) m = Math.min(m, d[i + c] / paper(c, x, y));
+      const a = Math.max(0, Math.min(1, (0.88 - m) / 0.235));
       d[i + 3] = Math.round(d[i + 3] * a);
     }
     if (d[i + 3] > 24) { const x = p % W, y = (p / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   }
-  if (x1 < 0) throw new Error("empty image");
+  if (x1 < 0) throw Object.assign(new Error("empty image"), { key: "emptyStamp" });
   g.putImageData(im, 0, 0);
   const pad = 2; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
   const cw = x1 - x0 + 1, ch = y1 - y0 + 1, f = Math.min(1, STAMP_PX / Math.max(cw, ch));
@@ -143,7 +175,7 @@ $("stampFile").onchange = async e => {
     const s = { id: Math.random().toString(36).slice(2, 10), data, mm: 15 };
     library.push(s); current = s.id; $("size").value = s.mm;
     persist() ? log("stampAdded") : warn("stampSession"); renderTray();
-  } catch (ex) { err("failed", ex.message); }
+  } catch (ex) { ex.key ? err(ex.key) : err("failed", ex.message); }
 };
 
 // ---------- document ----------

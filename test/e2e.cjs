@@ -79,7 +79,7 @@ async function makePdfs() {
 
   // 2. add a stamp: background removed, cropped, kept in this browser
   const sp = path.join(out, "stamp.png"); fs.writeFileSync(sp, await stampPng(pg));
-  await fr.setInputFiles("#stampFile", sp); await waitSt(fr, /saved in this browser/);
+  await fr.setInputFiles("#stampFile", sp); await waitSt(fr, /saved on this device/);
   const lib = await fr.evaluate(() => JSON.parse(localStorage.getItem("stamp:library")));
   ok(lib.length === 1 && lib[0].mm === 15, "stamp saved to localStorage with default 15 mm");
   const stampInfo = await fr.evaluate(async d => { const i = new Image(); i.src = d; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0);
@@ -239,6 +239,27 @@ async function makePdfs() {
   await fr.setInputFiles("#file", path.join(out, "doc.pdf")); await waitSt(fr, /doc\.pdf 열림 \(4쪽\)/);
   await clickPage(pg, fr, 0, 0.5, 0.5);
   ok(/먼저 도장 이미지를 추가하세요/.test(await st(fr)), "clicking without a stamp asks to add one");
+  await pg.close();
+
+  // stamp photographed on beige paper with darker corners: the paper goes transparent, not a tinted box
+  [pg, fr] = await open();
+  const beige = async (ink) => Buffer.from(await pg.evaluate(ink => { const c = document.createElement("canvas"); c.width = 400; c.height = 300; const x = c.getContext("2d");
+    x.fillStyle = "rgb(236,228,210)"; x.fillRect(0, 0, 400, 300);
+    const v = x.createRadialGradient(200, 150, 60, 200, 150, 260); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(60,40,10,0.18)"); x.fillStyle = v; x.fillRect(0, 0, 400, 300);
+    if (ink) { x.strokeStyle = "rgb(200,20,40)"; x.lineWidth = 10; x.beginPath(); x.arc(200, 150, 70, 0, 7); x.stroke(); }
+    return c.toDataURL("image/jpeg", 0.9).split(",")[1]; }, ink), "base64");
+  const bp = path.join(out, "beige.jpg"); fs.writeFileSync(bp, await beige(true));
+  await fr.setInputFiles("#stampFile", bp); await waitSt(fr, /saved on this device/);
+  const bs = await fr.evaluate(async () => { const l = JSON.parse(localStorage.getItem("stamp:library")); const i = new Image(); i.src = l.at(-1).data; await i.decode();
+    const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0);
+    const a = (x, y) => g.getImageData(x, y, 1, 1).data[3]; return { w: i.width, h: i.height, centre: a(i.width >> 1, i.height >> 1), corner: a(2, 2), ring: a(5, i.height >> 1) }; });
+  ok(Math.abs(bs.w - 150) <= 6 && Math.abs(bs.h - 150) <= 6, `beige paper: cropped to the ring (${bs.w}x${bs.h}), not the whole photo`);
+  ok(bs.centre === 0 && bs.corner === 0, `beige paper inside and around the ring is transparent (${bs.centre}, ${bs.corner})`);
+  ok(bs.ring > 200, "ring ink stays opaque: " + bs.ring);
+  const ep = path.join(out, "blank.jpg"); fs.writeFileSync(ep, await beige(false));
+  await fr.setInputFiles("#stampFile", ep); await waitSt(fr, /No stamp found/);
+  ok(!/empty image/.test(await st(fr)), "a blank photo gets a readable message: " + await st(fr));
+  ok(/never sent anywhere/.test(await fr.textContent("#hint")) && !/once/.test(await fr.textContent("#hint")), "hint no longer promises the stamp is kept everywhere");
   await pg.close();
 
   ok(csp.length === 0, "no CSP violations " + csp.slice(0, 3).join(" / "));
