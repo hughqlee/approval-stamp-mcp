@@ -20,8 +20,9 @@ Guide: [hughqlee.com/mcp/stamp](https://hughqlee.com/mcp/stamp/) · [Privacy pol
 ## How it works
 
 - Open, paste or drop a PDF or image (PNG, JPEG, WebP) in the app. Pages render with pdf.js in the browser.
-- Add your stamp image once (photo or scan is fine: the white background is made transparent and the image is cropped).
-  It is kept in this browser's storage (`localStorage`) and is **never sent to the server or the agent**.
+- Add your stamp image (photo or scan is fine: the paper background, white or off-white, is made transparent and the image is cropped).
+  It is kept in the app's browser storage (`localStorage`) and is **never sent to the server or the agent**.
+  Some hosts give each conversation its own storage (Claude does), so a new chat asks for the stamp again.
 - Hover shows a preview; click to stamp. Drag to move, corner handle to resize, `Delete` to remove, `Ctrl+Z` to undo. Size is set in mm.
 - A counter shows how many pages you have actually scrolled through.
 - Export (via `ui/download-file`):
@@ -84,8 +85,8 @@ Cloudflare Workers (free plan is enough). Address: `config.js` (`ORIGIN` + `BASE
 
 - `worker.js` → `lib/edge.js`: answers only at `BASE`, limits each IP to 300 requests a minute
   (Workers Rate Limiting binding), sends a browser that opens the endpoint to the guide, and serves the
-  app's HTML (about 3.5 MB) from a reply built once at startup: building it per request takes about 25 ms
-  of CPU, and the free plan allows 10 ms.
+  app's HTML (about 3.5 MB) from a template learned from the SDK's first reply for each protocol version and
+  request shape: building it per request takes about 25 ms of CPU, and the free plan allows 10 ms.
 - `public/` (built) is served as static assets; the guide sits at `BASE + "/"`.
 - `npm run dev` runs it locally (`http://localhost:8787/mcp/stamp`); `npm run deploy` deploys with your Cloudflare login.
 - Or connect the repository in the Cloudflare dashboard (Workers Builds): build command `npm run build`,
